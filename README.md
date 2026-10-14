@@ -11,6 +11,28 @@ This scripts after loading all auxiliary functions connects to an IBM FlashSyste
 - It needs to run under a user belonging to the `system` AIX group (**root**), better to use root.
 - It needs a configuration file that includes the variables
 
+By default it looks for the `/usr/local/bin/default_configuration` file. That file must include, at least:
+
+- **STORAGEDEF**
+
+Name of a host definition in the OpenSSH client configuration file (`~/.ssh/config` by default).
+
+- **VOLUMEGROUP**
+
+Name of a _volume group_ defined on a FlashSystem to be cloned. Can be found using `lsvolumegroup` command.
+
+- **VOLUMEPREFIX**
+
+A prefix used for the names of the volumes in the above named volume group. It's used to filter the volumes when detecting and configuring on AIX.
+
+- **HDISKPREFIX**
+
+After detection, AIX names devices as `hdiskX`. The `HDISKPREFIX` is used to rename devices, like if `HDISKPREFIX=ora` then new disks on AIX would be named `oraLhdiskXX` (where `L` is the first letter of the group of disks, like `f` for `fra` disks).
+
+- **STORAGEHOSTNAME**
+
+Name as the current AIX is named on the FlashSystem storage. If not given, the uppercase short version of the hostname (`hostname -s | tr a-z A-Z`) is used.
+
 ```sh
 
 export DEBUG=true|false
