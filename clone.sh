@@ -33,6 +33,12 @@ if [ -n "$1" ] && [ "$1" == "do" ] ; then
 
     # ------------ MAIN ------------
     CLONED_DISKS=$(ListClonedDisks)
+    if [[ -n "$CLONED_DISKS" ]] ; then
+        printf "$PRGNAME: Checking if current disks are free..." >&2
+        CheckIfAnyInUse "$CLONED_DISKS" || exit 4
+        printf " done\n" >&2
+    fi
+    [ -n "$ONLY_CHECK_EXISTING" ] && $ONLY_CHECK_EXISTING && exit
 
     if [ -n "$CLONED_DISKS" ] ; then
         printf "$PRGNAME: Getting volume names for old cloned disks..." >&2

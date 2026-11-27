@@ -115,6 +115,33 @@ AdjustClonedDisks () { [ -n "$DEBUG" ] && $DEBUG && set -x
     done
 }
 
+DiskInUse () { [ -n "$DEBUG" ] && $DEBUG && set -x
+    # Returns true if lsof reports the given disk in use
+    if [[ $# -eq 1 ]] ; then
+        DISK="$1"
+        if [[ $(lsof "/dev/${DISK}" "/dev/r${DISK}" | wc -l) -gt 0 ]] ; then
+            echo 0 ; return 0
+        fi
+    fi
+    echo 1 ; return 1
+}
+
+CheckIfAnyInUse () { [ -n "$DEBUG" ] && $DEBUG && set -x
+    # Breaks the program if any given disk is in use
+    typeset -i FREE=0
+    if [[ $# -gt 0 ]] ; then
+        typeset DISKLIST="$@"
+        for DISK in $DISKLIST ; do
+            typeset FREE=$(( $FREE + $(DiskInUse $DISK) ))
+            if [[ "$FREE" -gt 0 ]] ; then
+                printf "\n$PRGNAME: Disk '$DISK' is in use, exiting...\n" >&2
+                exit 4
+            fi
+        done
+    fi
+    return 0
+}
+
 ### --------- --------- --------- ---------
 Loaded () {
     printf "$PRGNAME: AIX physical volume functions loaded.\n" >&2
